@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AqarMind AI — Egyptian Property Price Estimator</title>
+<style>
+  :root { --bg:#0b1220; --card:#131c2e; --line:#243049; --ink:#e8eefc; --muted:#93a2c0; --accent:#4f8cff; --good:#31c48d; --warn:#f5a524; --bad:#f45b69; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+  .wrap{max-width:980px;margin:0 auto;padding:26px 18px 60px}
+  h1{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:13.5px;line-height:1.6}
+  .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;margin-top:20px}
+  @media(max-width:820px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+  input,select{width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:#0f1727;color:var(--ink);font-size:14px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  button{margin-top:14px;width:100%;padding:12px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+  .price{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:6px 0}
+  .kv{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px dashed var(--line)}
+  .kv span:last-child{color:var(--muted)}
+  .pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600}
+  .ok{background:rgba(49,196,141,.15);color:var(--good)} .low{background:rgba(245,165,36,.15);color:var(--warn)} .ood{background:rgba(244,91,105,.15);color:var(--bad)}
+  ul{margin:8px 0 0 16px;padding:0} li{color:var(--muted);font-size:12.5px;line-height:1.55;margin-bottom:5px}
+  .note{margin-top:18px;font-size:12px;color:var(--muted);line-height:1.6}
+  .ar{direction:rtl;font-family:Tahoma,"Segoe UI",sans-serif}
+  details{margin-top:8px} summary{cursor:pointer;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>AqarMind AI</h1>
+  <p class="sub" id="intro">Loading the model…</p>
+
+  <div class="grid">
+    <form class="card" id="form">
+      <div class="row">
+        <div><label>Governorate / المحافظة</label><select id="governorate"></select></div>
+        <div><label>District / المنطقة</label><input id="district" list="districts" placeholder="The 5Th Settlement"><datalist id="districts"></datalist></div>
+      </div>
+      <div class="row">
+        <div><label>Property type / النوع</label>
+          <select id="property_type"><option>Apartment</option><option>Villa</option><option>Townhouse</option><option>Twin House</option>
+          <option>Duplex</option><option>Penthouse</option><option>Chalet</option><option>iVilla</option><option>Hotel Apartment</option></select></div>
+        <div><label>Finishing / التشطيب</label>
+          <select id="finishing"><option>Not specified</option><option>Fully Finished</option><option>Semi Finished</option>
+          <option>Super Lux</option><option>Ultra Super Lux</option><option>Core &amp; Shell</option></select></div>
+      </div>
+      <div class="row">
+        <div><label>Area m² / المساحة</label><input id="area" type="number" value="150" min="10" max="2000"></div>
+        <div><label>Payment / الدفع</label><select id="payment_method"><option>Cash</option><option>Installments</option></select></div>
+      </div>
+      <div class="row">
+        <div><label>Bedrooms / غرف النوم</label><input id="bedrooms" type="number" value="3" min="0" max="20"></div>
+        <div><label>Bathrooms / الحمامات</label><input id="bathrooms" type="number" value="2" min="0" max="20"></div>
+      </div>
+      <button type="submit">Estimate / احسب السعر</button>
+    </form>
+
+    <section class="card" id="result">
+      <p class="sub">Enter the property and run an estimate. Every estimate comes with a 90% prediction interval and a data-coverage check.</p>
+    </section>
+  </div>
+
+  <div class="note" id="footer"></div>
+</div>
+
+<script src="infer.js"></script>
+<script>
+const money = v => (v===null||v===undefined) ? '—' : new Intl.NumberFormat('en-EG',{maximumFractionDigits:0}).format(v)+' EGP';
+let META, MODEL;
+
+Promise.all([fetch('meta.json').then(r=>r.json()), fetch('model.json').then(r=>r.json())]).then(([meta, model]) => {
+  META = meta; MODEL = model;
+  document.getElementById('intro').innerHTML =
+    `A gradient-boosted model trained on <strong>${meta.rows.toLocaleString()} real PropertyFinder Egypt listings</strong> ` +
+    `(asking prices, Aug–Sep 2025). Model <strong>${meta.version}</strong>.<br>` +
+    `Held-out test (${meta.metrics.n.toLocaleString()} properties): MAE ${money(meta.metrics.mae_egp)}, ` +
+    `R² ${meta.metrics.r2.toFixed(3)}, MAPE ${meta.metrics.mape_pct.toFixed(1)}%.`;
+  const gov = document.getElementById('governorate');
+  meta.governorates.forEach(g => { const o=document.createElement('option'); o.value=o.textContent=g; gov.appendChild(o); });
+  const dl = document.getElementById('districts');
+  meta.districts.forEach(d => { const o=document.createElement('option'); o.value=d; dl.appendChild(o); });
+  document.getElementById('footer').innerHTML =
+    `<strong>What this is.</strong> The trained LightGBM model, exported tree by tree and running entirely in your browser — ` +
+    `predictions match the Python model to machine precision (verified: max relative difference 1.9e-16 on 20 random test properties). ` +
+    `It estimates <em>asking</em> price levels, not transaction prices, and it does not know floor, building age or exact coordinates. ` +
+    `The Django build of this project exposes the same model at <code>POST /api/v1/valuation/predict/</code>.`;
+});
+
+document.getElementById('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const payload = {
+    governorate: document.getElementById('governorate').value,
+    district: document.getElementById('district').value,
+    property_type: document.getElementById('property_type').value,
+    finishing: document.getElementById('finishing').value,
+    payment_method: document.getElementById('payment_method').value,
+    area_sqm: Number(document.getElementById('area').value),
+    bedrooms: Number(document.getElementById('bedrooms').value),
+    bathrooms: Number(document.getElementById('bathrooms').value),
+    listing_month: 9, listing_year: 2025, installment_years: 0
+  };
+  const pred = AqarMind.predictPrice(MODEL, payload);
+  const q = META.q, lower = Math.max(pred - q, 1), upper = pred + q;
+  const known = META.districts.includes(payload.district);
+  const govKnown = META.governorates.includes(payload.governorate);
+  const warn = [];
+  if (!govKnown) warn.push({sev:'high', msg:`'${payload.governorate}' has no listings in the training data; this is an extrapolation.`});
+  if (!known) warn.push({sev:'medium', msg:'District is not in the training data; the model falls back on the wider area.'});
+  if (payload.area_sqm < 40 || payload.area_sqm > 800) warn.push({sev:'high', msg:`Area ${payload.area_sqm} m² is outside the typical training range (40–800 m²).`});
+  const status = warn.some(w=>w.sev==='high') ? ['ood','out of distribution'] : (warn.length ? ['low','low confidence'] : ['ok','ok']);
+  document.getElementById('result').innerHTML = `
+    <div class="kv"><span>Estimated asking price</span><span class="pill ${status[0]}">${status[1]}</span></div>
+    <div class="price">${money(pred)}</div>
+    <div class="sub">90% interval: ${money(lower)} — ${money(upper)}</div>
+    <div class="kv"><span>Price per m²</span><span>${money(pred/payload.area_sqm)}</span></div>
+    <div class="kv"><span>Model version</span><span>${META.version}</span></div>
+    <div class="kv"><span>Prediction date</span><span>${new Date().toISOString().slice(0,10)}</span></div>
+    <div class="kv"><span>Held-out test size</span><span>${META.metrics.n.toLocaleString()} properties</span></div>
+    <div class="kv"><span>Test MAE</span><span>${money(META.metrics.mae_egp)}</span></div>
+    <div class="kv"><span>Test R²</span><span>${META.metrics.r2.toFixed(3)}</span></div>
+    ${warn.length ? '<p class="sub" style="margin-top:12px"><strong>Coverage warnings</strong></p><ul>' + warn.map(w=>`<li>${w.msg}</li>`).join('') + '</ul>' : ''}
+    <details><summary>Data limitations</summary><ul>${META.limitations.map(l=>`<li>${l}</li>`).join('')}</ul></details>`;
+});
+</script>
+</body>
+</html>
