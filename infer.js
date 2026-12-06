@@ -15,11 +15,21 @@
     finishing: 'finishing', payment_method: 'payment_method'
   };
 
+  const FLAGS = ['maid_room', 'is_compound_unit', 'furnished', 'sea_view', 'has_pool',
+                 'has_garden', 'has_elevator', 'ready_to_move'];
+
   function buildVector(model, input) {
     const x = new Float64Array(model.n_features);
     model.num_cols.forEach((col, i) => {
       let v = input[col];
       if (v === undefined && NUM_INPUT[col]) v = input[NUM_INPUT[col]];
+      // mirror the serving defaults (0 for flags, Sep-2025 for the listing month)
+      if (v === undefined || v === null || v === '') {
+        if (col === 'listing_month') v = 9;
+        else if (col === 'listing_year') v = 2025;
+        else if (col === 'installment_years') v = 0;
+        else if (FLAGS.indexOf(col) >= 0) v = 0;
+      }
       v = (v === undefined || v === null || v === '' || Number.isNaN(Number(v))) ? model.medians[i] : Number(v);
       x[i] = v;
     });
@@ -27,7 +37,10 @@
     Object.keys(model.cat_map).forEach((col) => {
       const block = model.cat_map[col];
       const key = CAT_INPUT[col] || col;
-      const value = input[key] === undefined || input[key] === null ? 'unknown' : String(input[key]);
+      let dflt = 'unknown';
+      if (col === 'compound_group') dflt = 'no_compound';
+      const raw = input[key] === undefined || input[key] === null || input[key] === '' ? dflt : input[key];
+      const value = String(raw);
       const j = block.cats.indexOf(value);
       if (j >= 0) x[block.base + j] = 1;
     });
