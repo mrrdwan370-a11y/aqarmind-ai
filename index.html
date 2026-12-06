@@ -76,7 +76,7 @@ Promise.all([fetch('meta.json').then(r=>r.json()), fetch('model.json').then(r=>r
   META = meta; MODEL = model;
   document.getElementById('intro').innerHTML =
     `A gradient-boosted model trained on <strong>${meta.rows.toLocaleString()} real PropertyFinder Egypt listings</strong> ` +
-    `(asking prices, Aug–Sep 2025). Model <strong>${meta.version}</strong>.<br>` +
+    `(out of ${meta.dataset_rows.toLocaleString()} cleaned listings; asking prices, Aug–Sep 2025). Model <strong>${meta.version}</strong>.<br>` +
     `Held-out test (${meta.metrics.n.toLocaleString()} properties): MAE ${money(meta.metrics.mae_egp)}, ` +
     `R² ${meta.metrics.r2.toFixed(3)}, MAPE ${meta.metrics.mape_pct.toFixed(1)}%.`;
   const gov = document.getElementById('governorate');

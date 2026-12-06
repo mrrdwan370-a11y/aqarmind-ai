@@ -168,5 +168,6 @@
   "Asking prices carry negotiation and marketing bias; expect systematic over-estimation versus final sale prices.",
   "Coverage is concentrated in Greater Cairo, the North Coast, the Red Sea and Alexandria; other governorates are thinly represented.",
   "No floor number, building age or exact coordinates exist in the source data, so those inputs are not used by the model."
- ]
+ ],
+ "dataset_rows": 17943
 }
