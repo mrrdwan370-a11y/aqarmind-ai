@@ -31,8 +31,11 @@
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     var btn = el('theme');
-    btn.textContent = theme === 'dark' ? t('theme.light') : t('theme.dark');
+    var next = theme === 'dark' ? 'light' : 'dark';
+    btn.textContent = next === 'light' ? t('theme.switch_to_light') : t('theme.switch_to_dark');
     btn.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
+    btn.setAttribute('title', t('theme.switch_to_light') + ' / ' + t('theme.switch_to_dark'));
+    btn.setAttribute('data-current', theme);
     try { localStorage.setItem(LS_THEME, theme); } catch (e) {}
   }
 
@@ -43,11 +46,32 @@
     return o;
   }
 
+  /* Short display labels for dataset values that are too long for a narrow
+     select. The value sent to the model stays the exact dataset string. */
+  var SHORT = {
+    '6 October City': '6 October',
+    'Mostakbal City - Future City': 'Mostakbal City',
+    'Heliopolis - Masr El Gedila': 'Heliopolis',
+    'North Coast Resorts': 'North Coast',
+    'New Cairo City': 'New Cairo',
+    'New Capital City': 'New Capital',
+    'Al Ain Al Sokhna': 'Ain Sokhna',
+    'Alexandria Compounds': 'Alex. Compounds',
+    'Hadayek El Ahram': 'Hadayek Ahram',
+    'Hay Masr El Kadima': 'Masr El Kadima',
+    'Hay Awal El Montazah': 'Awal El Montazah',
+    'Hay Than El Montazah': 'Than El Montazah',
+    'Qesm Marsa Matrouh': 'Marsa Matrouh',
+    'Qesm Borg El Arab': 'Borg El Arab',
+    'Cairo Alexandria Desert Road': 'Cairo-Alex Road',
+    '26Th Of July Corridor': '26 July Corridor'
+  };
+
   function fill(select, items, otherLabel) {
     var keep = select.value;
     select.innerHTML = '';
     items.forEach(function (it) {
-      if (typeof it === 'string') select.appendChild(option(it, it));
+      if (typeof it === 'string') select.appendChild(option(it, SHORT[it] || it));
       else select.appendChild(option(it[0], it[1]));
     });
     if (otherLabel) select.appendChild(option('__other__', otherLabel));
