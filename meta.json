@@ -1,13 +1,13 @@
 {
- "q": 10136577.825631173,
+ "q": 10106320.825348906,
  "alpha": 0.1,
  "coverage": 0.9042553191489362,
  "metrics": {
   "n": 2726,
-  "mae_egp": 4610276.615265905,
-  "rmse_egp": 11054228.683105715,
-  "r2": 0.7302611715977865,
-  "mape_pct": 31.37159433687124
+  "mae_egp": 4517431.141193806,
+  "rmse_egp": 10607650.49537716,
+  "r2": 0.7516152195414683,
+  "mape_pct": 31.368432828350908
  },
  "version": "aqarmind-20261206-lightgbm",
  "algorithm": "LightGBM",
@@ -169,5 +169,15 @@
   "Coverage is concentrated in Greater Cairo, the North Coast, the Red Sea and Alexandria; other governorates are thinly represented.",
   "No floor number, building age or exact coordinates exist in the source data, so those inputs are not used by the model."
  ],
- "dataset_rows": 17943
+ "dataset_rows": 17943,
+ "hyperparameters": {
+  "n_estimators": 600,
+  "num_leaves": 51,
+  "learning_rate": 0.03588102032156952,
+  "subsample": 0.7859860933321058,
+  "colsample_bytree": 0.7249573089722678,
+  "min_child_samples": 10,
+  "reg_alpha": 0.019584105816895302,
+  "reg_lambda": 0.014362771052751444
+ }
 }
