@@ -3,15 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b1220">
 <title>AqarMind AI — Egyptian Property Price Estimator</title>
 <style>
   :root{
-    --bg:#0b1220; --card:#131c2e; --field:#0f1727; --line:#243049; --ink:#e8eefc; --muted:#93a2c0;
+    color-scheme: dark;
+    --bg:#0b1220; --card:#131c2e; --field:#0f1727; --line:#2b3852; --ink:#f1f5fd;
+    --muted:#b3c0d8; --label:#cfd8e8;
     --accent:#4f8cff; --accent-ink:#ffffff; --good:#31c48d; --warn:#f5a524; --bad:#f45b69;
     --bar-track:#1b2740; --shadow:0 1px 2px rgba(0,0,0,.35);
   }
   [data-theme="light"]{
-    --bg:#f4f6fb; --card:#ffffff; --field:#ffffff; --line:#d8dfec; --ink:#111a2b; --muted:#5a6883;
+    color-scheme: light;
+    --bg:#f4f6fb; --card:#ffffff; --field:#ffffff; --line:#d3dbea; --ink:#0d1626;
+    --muted:#4a5670; --label:#2f3b52;
     --accent:#2563eb; --accent-ink:#ffffff; --good:#0f9d63; --warn:#b46b00; --bad:#c62828;
     --bar-track:#e6ebf5; --shadow:0 1px 3px rgba(16,24,40,.08);
   }
@@ -26,25 +32,25 @@
   .tag{color:var(--muted);font-size:13px;margin-top:2px}
   .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .ctl{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 8px}
-  .ctl label{font-size:12px;color:var(--muted);margin:0}
+  .ctl label{font-size:12px;color:var(--label);font-weight:600;margin:0}
   .ctl select,.ctl button{border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:8px;padding:5px 8px;font-size:13px;cursor:pointer}
   .intro{color:var(--muted);font-size:13px;line-height:1.6;margin:14px 0 0;max-width:100%}
   .grid{display:grid;grid-template-columns:1.08fr .92fr;gap:16px;margin-top:16px;align-items:start}
   @media(max-width:880px){.grid{grid-template-columns:1fr}}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow);min-width:0}
   fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;margin:0 0 12px;min-width:0}
-  legend{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:0 6px}
+  legend{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--label);font-weight:700;padding:0 6px}
   .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px}
   .f{min-width:0}
   .f.wide{grid-column:1/-1}
-  label.lbl{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+  label.lbl{display:block;font-size:12.5px;color:var(--label);font-weight:600;margin-bottom:4px;letter-spacing:.01em}
   input,select{width:100%;max-width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--line);
        background:var(--field);color:var(--ink);font-size:14px;font-family:inherit}
   input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
-  .hint{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45}
+  .hint{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}
   .check{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--field)}
   .check input{width:18px;height:18px;accent-color:var(--accent);flex:0 0 auto}
-  .check span{font-size:13px}
+  .check span{font-size:13px;color:var(--label)}
   .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
   button.primary{flex:1 1 160px;padding:12px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);
        font-size:15px;font-weight:600;cursor:pointer}
@@ -54,7 +60,7 @@
   .sub{color:var(--muted);font-size:13px;line-height:1.55}
   .pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
   .ok{background:rgba(49,196,141,.16);color:var(--good)} .low{background:rgba(245,165,36,.16);color:var(--warn)} .ood{background:rgba(244,91,105,.16);color:var(--bad)}
-  .kv{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:6px 0;border-bottom:1px dashed var(--line)}
+  .kv{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--label);padding:6px 0;border-bottom:1px dashed var(--line)}
   .kv span:last-child{color:var(--muted);text-align:end;overflow-wrap:anywhere}
   .bar{position:relative;height:12px;background:var(--bar-track);border-radius:999px;margin:12px 0 4px;overflow:hidden}
   .bar i{position:absolute;top:0;bottom:0;left:0;right:0;background:linear-gradient(90deg,var(--accent),var(--good));opacity:.55}
@@ -66,7 +72,7 @@
   .drv b{font-weight:600;color:var(--ink)}
   .up{color:var(--good)} .down{color:var(--bad)}
   .sec{margin-top:14px}
-  .sec h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 6px;font-weight:700}
+  .sec h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--label);margin:0 0 6px;font-weight:700}
   details{margin-top:10px} summary{cursor:pointer;font-size:13px;color:var(--muted)}
   .note{margin-top:20px;font-size:12px;color:var(--muted);line-height:1.65}
   .note strong{color:var(--ink)}
