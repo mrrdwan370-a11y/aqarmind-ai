@@ -1,0 +1,26 @@
+[
+ {
+  "label": "Area (m2)",
+  "pct": 34.3
+ },
+ {
+  "label": "Property type = Apartment",
+  "pct": 12.1
+ },
+ {
+  "label": "Bathrooms",
+  "pct": 7.5
+ },
+ {
+  "label": "Governorate = North Coast",
+  "pct": 7.3
+ },
+ {
+  "label": "Property type = Villa",
+  "pct": 6.4
+ },
+ {
+  "label": "Governorate = Giza",
+  "pct": 5.5
+ }
+]
