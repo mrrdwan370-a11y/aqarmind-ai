@@ -67,14 +67,20 @@
     '26Th Of July Corridor': '26 July Corridor'
   };
 
+  /* Latin dataset labels inside an RTL page need a left-to-right mark, otherwise
+     a label that starts with a digit ("6 October") is reordered on screen. */
+  function ltrText(v) {
+    return (document.documentElement.getAttribute('dir') === 'rtl') ? ('\u200E' + v) : v;
+  }
+
   function fill(select, items, otherLabel) {
     var keep = select.value;
     select.innerHTML = '';
     items.forEach(function (it) {
-      if (typeof it === 'string') select.appendChild(option(it, SHORT[it] || it));
+      if (typeof it === 'string') select.appendChild(option(it, ltrText(SHORT[it] || it)));
       else select.appendChild(option(it[0], it[1]));
     });
-    if (otherLabel) select.appendChild(option('__other__', otherLabel));
+    if (otherLabel) select.appendChild(option('__other__', ltrText(otherLabel)));
     if (keep) select.value = keep;
   }
 
